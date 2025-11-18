@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  backend:
+    image: orag-backend:latest
+    container_name: orag-backend
+    ports:
+      - "8000:8000"
+    networks:
+      - app-net
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    restart: always
+
+  frontend:
+    image: orag-frontend:latest
+    container_name: orag-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - app-net
+    environment:
+            VITE_API_URL: "http://backend:8000"
+    restart: always
+
+networks:
+  app-net:
+    driver: bridge
